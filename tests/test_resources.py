@@ -11,6 +11,7 @@ from mixsiapy import get_resource_path, list_resources
         ("data", "wolves_consumer.csv"),
         ("examples", "wolves.py"),
         ("docs", "VALIDATION.md"),
+        ("docs", "MixSIAPy User Manual.pdf"),
         ("reference_r", "DESCRIPTION"),
         ("validation", "README.md"),
     ],
