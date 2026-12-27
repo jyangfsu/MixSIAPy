@@ -1,4 +1,4 @@
-"""Summarize all converged R/Python pairs and five illustrative speedups."""
+"""Summarize new pairs under the strict criteria. For Fig. 3b use reproduction/figure3.py."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -37,8 +37,8 @@ def passes(meta, engine):
     )
     if engine == "python":
         ok = (
-            ok and meta.get("divergences", 0) == 0
-            and meta.get("treedepth_hits", 0) == 0
+            ok and meta.get("divergences") == 0
+            and meta.get("treedepth_hits") == 0
             and meta.get("min_bfmi") is not None and meta["min_bfmi"] > 0.30
         )
     return bool(ok)
@@ -55,23 +55,9 @@ for unit_dir in sorted(path for path in SOURCE.iterdir() if path.is_dir()):
                 break
         if engine == "python" and engine not in selected and unit_dir.name in PYTHON_RECOVERY:
             recovery = read(PYTHON_RECOVERY[unit_dir.name] / "metadata.json")
-            if recovery:
-                recovery_ok = passes(recovery, engine)
-                # The wolves recovery fit had one divergence among 20,000
-                # retained draws. It was accepted for the numerical benchmark
-                # after removal of that draw changed key posterior means by at
-                # most 0.00073 posterior SD.
-                if unit_dir.name == "wolves":
-                    recovery_ok = (
-                        recovery.get("max_rhat", 99) <= 1.05
-                        and recovery.get("min_ess_bulk", 0) >= 100
-                        and recovery.get("min_ess_tail", 0) >= 100
-                        and recovery.get("divergences") == 1
-                        and recovery.get("treedepth_hits", 0) == 0
-                        and recovery.get("min_bfmi", 0) > 0.30
-                    )
-                if recovery_ok:
-                    selected[engine] = ("recovery", recovery)
+            # The paper's sensitivity check concerned only its archived Wolves fit.
+            if recovery and passes(recovery, engine):
+                selected[engine] = ("recovery", recovery)
     if len(selected) != 2:
         continue
     r_round, r_meta = selected["r"]
@@ -86,16 +72,15 @@ for unit_dir in sorted(path for path in SOURCE.iterdir() if path.is_dir()):
             r_meta["elapsed_seconds"] / py_meta["elapsed_seconds"]
         ),
         "selected_illustrative_case": unit_dir.name in SELECTED,
-        "python_acceptance_basis": (
-            "single-divergence sensitivity check"
-            if unit_dir.name == "wolves" else "standard diagnostics"
-        ),
+        "python_acceptance_basis": "standard diagnostics",
     })
 
 OUT.mkdir(parents=True, exist_ok=True)
-frame = pd.DataFrame(rows).sort_values("r_over_python_speedup", ascending=False)
+columns = ["benchmark", "r_round", "r_seconds", "python_round", "python_seconds",
+           "r_over_python_speedup", "selected_illustrative_case", "python_acceptance_basis"]
+frame = pd.DataFrame(rows, columns=columns).sort_values("r_over_python_speedup", ascending=False)
 frame.to_csv(OUT / "all_accepted_r_python_speedups.csv", index=False)
-frame[frame.selected_illustrative_case].to_csv(
+frame.loc[frame.selected_illustrative_case.astype(bool)].to_csv(
     OUT / "five_additional_speedup_cases.csv", index=False,
 )
 print(frame.to_string(index=False))

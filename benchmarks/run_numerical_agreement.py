@@ -3,6 +3,8 @@ from argparse import ArgumentParser
 from pathlib import Path
 import csv
 import json
+import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -11,7 +13,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
 from numerical_configs import CONFIGS, ORDER
 
-R_EXE = Path(r"C:\Program Files\R\R-4.4.1\bin\Rscript.exe")
+R_EXE = os.environ.get("MIXSIAPY_RSCRIPT") or shutil.which("Rscript") or "Rscript"
 DEFAULT_OUT = ROOT / "benchmarks" / "numerical_agreement_v2"
 
 # R values are the exact official MixSIAR presets.  The normal round retains
@@ -77,6 +79,7 @@ args = parser.parse_args()
 units = args.units or ORDER
 out_root = args.output_root.resolve()
 out_root.mkdir(parents=True, exist_ok=True)
+failures = []
 
 for unit in units:
     for engine in args.engines:
@@ -126,6 +129,7 @@ for unit in units:
                       flush=True)
                 write_performance_summary(out_root)
                 if returncode:
+                    failures.append(str(target / "stderr.log"))
                     break
             # Both statuses require a longer run. NEEDS_LONGER_RUN indicates
             # borderline diagnostics, whereas NOT_CONVERGED indicates a clear
@@ -136,3 +140,5 @@ for unit in units:
                 break
 
 write_performance_summary(out_root)
+if failures:
+    raise SystemExit("Benchmark runner failed. Check:\n" + "\n".join(failures))

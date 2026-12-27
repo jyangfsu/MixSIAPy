@@ -1,4 +1,4 @@
-"""Resumable orchestrator for Section 2.4.2 performance experiments."""
+"""Resumable orchestrator for Section 3.2 performance experiments."""
 from __future__ import annotations
 
 from argparse import ArgumentParser

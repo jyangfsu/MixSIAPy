@@ -22,7 +22,7 @@ def classify(meta: dict, engine: str) -> str:
             and int(meta.get("treedepth_hits", 0)) == 0
             and float(meta.get("min_bfmi", 0)) > 0.30
         )
-    if rhat < 1.05 and bulk >= 100 and tail >= 100 and sampler_ok:
+    if rhat <= 1.05 and bulk >= 100 and tail >= 100 and sampler_ok:
         return "CONVERGED"
     if rhat < 1.10 and bulk >= 50 and tail >= 50 and sampler_ok:
         return "NEEDS_LONGER_RUN"
@@ -38,7 +38,7 @@ for metadata_path in ROOT.glob("*/*/*/metadata.json"):
     status = classify(meta, engine)
     meta["convergence_status"] = status
     meta["convergence_rule"] = (
-        "max_rhat < 1.05; min bulk/tail ESS >= 100"
+        "max_rhat <= 1.05; min bulk/tail ESS >= 100"
         + ("; zero divergences/treedepth hits; BFMI > 0.30" if engine == "python" else "")
     )
     text = json.dumps(meta, indent=2)

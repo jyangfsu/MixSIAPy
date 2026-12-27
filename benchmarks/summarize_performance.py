@@ -1,4 +1,4 @@
-"""Aggregate Section 2.4.2 run-level outputs into manuscript-ready tables."""
+"""Aggregate Section 3.2 run-level outputs into manuscript-ready tables."""
 from __future__ import annotations
 
 from argparse import ArgumentParser

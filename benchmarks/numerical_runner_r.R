@@ -36,8 +36,8 @@ if (file.exists(failed_file)) file.remove(failed_file)
 
 cfg <- fromJSON(config_file, simplifyVector = TRUE)
 model <- cfg$model
-root <- normalizePath(file.path(dirname(config_file), "..", "..", "..", ".."),
-                      winslash = "/", mustWork = TRUE)
+script <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1])
+root <- dirname(dirname(normalizePath(script, winslash="/", mustWork=TRUE)))
 data_dir <- file.path(root, "mixsiapy", "data")
 
 write_json(list(unit=unit, sampling=list(chains=chains,
@@ -107,7 +107,7 @@ tryCatch({
   # Numerical-agreement benchmark rule, aligned with the conventional
   # MixSIAR Gelman-Rubin threshold. ESS guards against effectively stuck
   # chains even when R-hat alone appears acceptable.
-  strict <- max_rhat < 1.05 && min_bulk >= 100 && min_tail >= 100
+  strict <- max_rhat <= 1.05 && min_bulk >= 100 && min_tail >= 100
   longer <- !strict && max_rhat < 1.10 && min_bulk >= 50 && min_tail >= 50
   convergence_status <- if (strict) "CONVERGED" else if (longer) "NEEDS_LONGER_RUN" else "NOT_CONVERGED"
   metadata <- list(
