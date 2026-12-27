@@ -1,10 +1,11 @@
 """Generalized compositional regression of crop water uptake.
 
-Schmutz & Schoeb (2023) measured delta2H and delta18O in crop xylem water
+Schmutz & Schöb (2023) measured delta2H and delta18O in crop xylem water
 and soil water.  The three sources are shallow (0-10 cm), middle (15-30 cm)
-and deep (50-75 cm) soil water.  Unlike the original two-stage analysis, this
-example jointly estimates species-specific biomass and planting-diversity
-relationships while accounting for variation among planting compositions.
+and deep (50-75 cm) soil water.  The extended analysis pools two- and three-species
+mixtures and estimates species-specific biomass and planting-diversity
+relationships jointly with source proportions. The default test schedule
+checks the workflow. See reproduction/README.md for Figure 4.
 
 Data: https://doi.org/10.5281/zenodo.7505603 (CC BY 4.0).
 """
