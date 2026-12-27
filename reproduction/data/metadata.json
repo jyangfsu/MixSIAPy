@@ -1,0 +1,21 @@
+{
+  "python": "3.13.9",
+  "pymc": "5.28.3",
+  "arviz": "0.23.4",
+  "n_plants": 176,
+  "n_sources": 3,
+  "formula": "species * biomass + species * diversity",
+  "random_effect": "spcomp",
+  "schedule": {
+    "draws": 2000,
+    "tune": 3000,
+    "chains": 4,
+    "thin": 1
+  },
+  "max_rhat": 1.01,
+  "min_ess_bulk": 341.0,
+  "min_ess_tail": 393.0,
+  "divergences": 0,
+  "sampling_seconds": 32983.53460720001,
+  "wall_seconds": 32988.860481500626
+}

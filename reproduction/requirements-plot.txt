@@ -1,0 +1,6 @@
+# Python redraws and verification only. See environments.md for model refits.
+numpy>=1.24
+scipy>=1.10
+pandas>=1.5
+matplotlib>=3.10,<3.11
+Pillow>=9.1

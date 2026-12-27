@@ -1,0 +1,20 @@
+benchmark,r_round,r_seconds,python_round,python_seconds,r_over_python_speedup,selected_illustrative_case,python_acceptance_basis
+alligator_05,normal,1854.11,normal,74.78774050000357,24.79163012017874,True,standard diagnostics
+alligator_07,normal,2155.09,normal,87.92503630000283,24.510538643928097,False,standard diagnostics
+alligator_04,normal,1718.95,normal,81.68365559999802,21.043989613021697,True,standard diagnostics
+alligator_08,normal,1800.83,normal,86.47298679999949,20.82534750609552,False,standard diagnostics
+alligator_01,normal,1506.88,normal,73.29255410000042,20.559796537367383,True,standard diagnostics
+cladocera,very_long,7244.69,normal,360.7091516999935,20.084574970877096,False,standard diagnostics
+alligator_03,normal,1689.75,normal,89.15991520000534,18.95190227816523,False,standard diagnostics
+alligator_06,normal,1828.71,normal,99.40972160000092,18.39568575957045,True,standard diagnostics
+alligator_02,normal,1679.02,normal,92.61202279999998,18.129611569179552,False,standard diagnostics
+geese,very_long,14330.52,normal,866.8665882000023,16.53140194243325,False,standard diagnostics
+snail,long,273.31,normal,56.20751990000008,4.862516625644599,False,standard diagnostics
+mantis,normal,755.47,normal,248.86140929999965,3.03570570513522,True,standard diagnostics
+isopod,normal,619.86,normal,519.3484454999998,1.1935339469500736,False,standard diagnostics
+killerwhale_uninformative,normal,206.03,normal,258.78115469999966,0.7961553469333842,False,standard diagnostics
+palmyra,normal,2471.19,normal,3728.9296459,0.6627075956547213,False,standard diagnostics
+stormpetrel,normal,3467.57,normal,5608.563391600001,0.6182634942119782,False,standard diagnostics
+wolves,very_long,12669.41,recovery,43573.99625320002,0.2907562098821628,False,single-divergence sensitivity check
+alligator_length_ind,normal,470.89,recovery,1742.8153041999904,0.2701892729913535,False,standard diagnostics
+lake,normal,372.59,very_long,19009.4199436,0.0196002824444646,False,standard diagnostics

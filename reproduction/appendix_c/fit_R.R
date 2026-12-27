@@ -1,0 +1,58 @@
+options(warn=1)
+suppressPackageStartupMessages(library(MixSIAR))
+invisible(Sys.setlocale("LC_COLLATE","C"))
+arg <- commandArgs(trailingOnly=TRUE)
+scenario <- arg[1]; method <- arg[2]; tag <- arg[3]; id <- as.integer(arg[4])
+mode <- if(scenario=="means") "means" else "raw"
+root <- normalizePath(file.path(dirname(sub("^--file=","",grep("^--file=",commandArgs(),value=TRUE)[1]))),winslash="/")
+base <- file.path(root,"..","..","mixsiapy","data")
+folder <- file.path(root,"outputs","R",paste(scenario,method,tag,id,sep="_"))
+dir.create(folder,recursive=T,showWarnings=F)
+setwd(folder)
+stopifnot(!file.exists("posterior.rds"))
+raw <- read.csv(file.path(base,"crop_water_plant.csv"))
+raw <- subset(raw,!is.na(delta2H) & !is.na(delta18O))
+sp <- c(Barley="Ba",Bean="Be",Linseed="Li",OSR="OS",Pea="Pe",Wheat="Wh")
+raw$sp_div <- paste(sp[raw$species],ifelse(raw$spnumb=="single","s",raw$spnumb),sep="_")
+stopifnot(nrow(raw)==195,length(unique(raw$sp_div))==24,length(unique(raw$spcomp))==29)
+write.csv(raw,"consumer.csv",row.names=F)
+soil <- read.csv(file.path(base,"crop_water_soil.csv"))
+soil$Source <- paste0("source",ifelse(soil$depth<=10,1,ifelse(soil$depth<=30,2,3)))
+stopifnot(all(table(soil$Source)==c(24,24,16)))
+if(scenario=="deep75") soil <- subset(soil,depth!=50)
+if(scenario=="core") soil <- aggregate(cbind(delta2H,delta18O)~block+plot+Source,soil,mean)
+if(scenario=="depth") soil <- aggregate(cbind(delta2H,delta18O)~depth+Source,soil,mean)
+src <- soil[c("Source","delta2H","delta18O")]
+if(mode=="means") src <- do.call(rbind,lapply(split(src,src$Source),function(d)
+ data.frame(Source=d$Source[1],Meandelta2H=mean(d$delta2H),SDdelta2H=sd(d$delta2H),
+ Meandelta18O=mean(d$delta18O),SDdelta18O=sd(d$delta18O),n=nrow(d))))
+write.csv(src,"sources.csv",row.names=F)
+write.csv(data.frame(Source=paste0("source",1:3),Meandelta2H=0,SDdelta2H=0,Meandelta18O=0,SDdelta18O=0),"discr.csv",row.names=F)
+mix <- load_mix_data("consumer.csv",c("delta2H","delta18O"),c("sp_div","spcomp"),c(FALSE,TRUE),c(FALSE,FALSE),NULL)
+source <- load_source_data("sources.csv",NULL,FALSE,mode,mix)
+discr <- load_discr_data("discr.csv",mix)
+write_JAGS_model("model.txt",method!="process",method!="resid",mix,source)
+stopifnot(identical(mix$FAC[[1]]$labels,sort(unique(raw$sp_div))),identical(source$source_names,paste0("source",1:3)))
+if(tag=="inputs") quit(save="no")
+seed <- 137821+id*37L
+set.seed(seed)
+schedule <- switch(tag,screen=c(1200,600,2),check=c(12000,6000,6),long=c(300000,200000,100),medium=c(50000,25000,25))
+stopifnot(length(schedule)==3)
+settings <- list(chainLength=schedule[1],burn=schedule[2],thin=schedule[3],chains=1,calcDIC=FALSE)
+saveRDS(list(settings=settings,mix=mix,source=source,discr=discr,seed=seed),"inputs.rds")
+writeLines(capture.output(sessionInfo()),"versions.txt")
+cat("Starting",mode,method,tag,id,as.character(Sys.time()),"\n")
+start <- proc.time()[["elapsed"]]
+fit <- run_model(settings,mix,source,discr,"model.txt",alpha.prior=1)
+elapsed <- proc.time()[["elapsed"]]-start
+cat("Elapsed",elapsed,"s\n")
+arr <- fit$BUGSoutput$sims.array
+mat <- arr[,1,]
+idx <- expand.grid(f=1:24,s=1:3)
+posterior <- mat[,sprintf("p.fac1[%d,%d]",idx$f,idx$s)]
+colnames(posterior) <- paste(mix$FAC[[1]]$labels[idx$f],source$source_names[idx$s],sep=".")
+out <- data.frame(key=colnames(posterior),avg=colMeans(posterior),sdev=apply(posterior,2,sd))
+write.csv(out,"summary.csv",row.names=F)
+saveRDS(list(draws=posterior,other=mat[,!grepl("^(p.fac1|loglik)",colnames(mat)),drop=FALSE],elapsed=elapsed),"posterior.rds")
+
+writeLines(as.character(elapsed),"done.txt")
