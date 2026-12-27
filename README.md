@@ -15,136 +15,61 @@ short_description: Bayesian stable-isotope mixing models in Python
 
 # MixSIAPy
 
-MixSIAPy is a native Python implementation of Bayesian tracer mixing models inspired by MixSIAR. It uses PyMC for inference and ArviZ for posterior storage and diagnostics; JAGS is not required at runtime.
+MixSIAPy estimates source contributions to mixtures from stable isotope data. It supports familiar MixSIAR model structures and estimates how source proportions vary with multiple predictors and their interactions in a single Bayesian model. Python scripts, the local graphical interface and the [hosted application](https://huggingface.co/spaces/jyang-research/MixSIAPy) share the same PyMC model. Running MixSIAPy does not require R or JAGS.
 
-> **Project status: research preview.** The principal model structures and the official example workflows have been ported, but full numerical parity with every R/JAGS configuration is still being validated. Do not describe this release as a drop-in or 100% verified replacement for MixSIAR.
+**Version 0.1.0 · research preview.** Start with the [User Manual](mixsiapy/docs/MixSIAPy%20User%20Manual.pdf) for an analysis or the [Appendix D guide](reproduction/README.md) for the Technical Note. The latter lists scripts, input files and verification commands for Figures 1–4, Figure C1 and Table C1. Redrawing them does not require MCMC.
 
-## Implemented model structures
+## Run a first analysis
 
-- summary (mean/SD/sample size) and raw source data;
-- source data stratified by a factor and concentration dependence;
-- fixed, random, nested, and continuous effects in ILR coordinates;
-- generalized ILR compositional regression with multiple numeric/categorical
-  predictors and two-way interactions (`crop_water_uptake.py`);
-- process × residual, residual-only, and process-only error structures;
-- posterior summaries, convergence diagnostics, model comparison, source aggregation, continuous-effect prediction, and plotting;
-- explicit Python ports of the example scripts distributed with MixSIAR 3.1.12.
+From the repository root, use an isolated Python environment (3.11 or 3.12 recommended). Install the package and build the Wolves model before starting a short test run:
 
-## Installation
-
-Python 3.9 or newer is required. Create an isolated environment and install the Bayesian and testing dependencies:
-
-```powershell
-py -3.9 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[bayes,test]"
-python -m pytest
+```sh
+python -m pip install -e ".[bayes,gui,test]"
+python -m mixsiapy.examples.wolves --build-only
+python -m mixsiapy.examples.wolves --run test
 ```
 
-For a lightweight installation that only loads and checks data:
+The [Wolves example](mixsiapy/examples/wolves.py) writes results under `outputs/wolves/` unless `--output` specifies another directory. The test schedule checks the workflow; it is too short for scientific inference. Inspect convergence, effective sample sizes and sampler warnings before interpreting any fit. For data loading alone, `python -m pip install -e .` suffices.
 
-```powershell
-python -m pip install -e .
-```
+### Graphical applications
 
-## Graphical interface
+Run `mixsiapy-gui` for a local browser interface. Computation stays on the local computer. The hosted application needs no local installation, but resources and storage are limited. Allow a sleeping Space to start and download results before leaving the session. The export includes the configuration and an editable `reproduce_analysis.py`.
 
-Install the GUI together with the Bayesian dependencies and launch it from a
-terminal. It opens in the default browser, but all computation remains local.
+For the optional portable Windows build, extract the full desktop release archive and open `MixSIAPy.exe`. Keep the controller window open. The desktop build uses native PyMC on the CPU; other inference backends require a Python installation.
 
-```powershell
-python -m pip install -e ".[bayes,gui]"
-mixsiapy-gui
-```
+### Scripts and Spyder
 
-The GUI validates uploaded mixture/source/discrimination CSV files, configures
-fixed/random/continuous effects and generalized compositional regression,
-selects the inference backend and CPU/GPU device, displays diagnostics and
-figures, and downloads a ZIP containing the complete posterior plus
-`analysis_config.json` and an editable `reproduce_analysis.py` script.
-
-### Windows desktop release
-
-The Windows release provides the same local graphical interface without requiring
-users to install Python. Extract the complete release archive and double-click
-`MixSIAPy.exe`; the application starts a service on the local computer and opens the
-interface in the default browser. The controller window must remain open while the
-application is in use. The portable desktop build includes CPU sampling with the
-default PyMC backend. Optional Nutpie, JAX, NumPyro, BlackJAX, and GPU environments
-remain available through the Python installation.
-
-## Quick start
-
-Each example is self-contained and follows the corresponding R script without a hidden common configuration module. The installed examples are available through `get_resource_path("examples")`.
-
-```powershell
-python -c "from mixsiapy import get_resource_path; print(get_resource_path('examples','wolves.py'))"
-python C:\path\printed\above\wolves.py --run test
-python C:\path\printed\above\wolves.py --build-only
-```
-
-Running `wolves.py` directly performs a short test sample and writes posterior NetCDF, CSV summaries, diagnostics, and figures to `outputs/wolves/`. `--build-only` skips sampling. Use `--output <directory>` to select another destination. On Windows, chains are run sequentially by default to avoid multiprocessing import problems in older PyMC/ArviZ installations.
-
-### Spyder
-
-Spyder must use the same Python environment in which MixSIAPy is installed. Locate that interpreter with `python -c "import sys; print(sys.executable)"`, select it in Spyder, and restart the kernel after installing or updating the package. Open the installed example returned by `get_resource_path("examples", "wolves.py")` and click **Run**. The variables `fit`, `model`, `mix`, `source`, and `discr` remain visible in Variable Explorer, while complete files are saved under `outputs/wolves` relative to Spyder's working directory.
-
-To verify which installation Spyder imports, run in its console:
+Select the Python environment containing MixSIAPy and locate installed files through the package. This works both for an editable checkout and for a wheel:
 
 ```python
-import mixsiapy
-print(mixsiapy.__file__)
-print(mixsiapy.get_resource_path("data"))
-```
+from mixsiapy import get_resource_path, load_mix_data, load_source_data, load_discr_data, run_model
 
-Both paths should point to `mixsiapy` inside the active Python environment's `site-packages` directory.
-
-The wheel installs `data/`, `examples/`, `docs/`, and `reference_r/` directly inside the `mixsiapy` package directory (for example, `Lib/site-packages/mixsiapy/data`). Locate them without assuming an environment directory:
-
-```python
-from mixsiapy import get_resource_path
-
-wolves_data = get_resource_path("data", "wolves_consumer.csv")
-wolves_example = get_resource_path("examples", "wolves.py")
-```
-
-Minimal library usage:
-
-```python
-from pathlib import Path
-from mixsiapy import load_mix_data, load_source_data, load_discr_data, run_model
-
-data = Path("data")
+data = get_resource_path("data")
 mix = load_mix_data(
-    data / "wolves_consumer.csv",
-    ["d13C", "d15N"],
-    ["Region", "Pack"],
-    [True, True],
-    [False, True],
+    data / "wolves_consumer.csv", ["d13C", "d15N"],
+    factors=["Region", "Pack"], fac_random=[True, True], fac_nested=[False, True],
 )
 source = load_source_data(data / "wolves_sources.csv", "Region", False, "means", mix)
 discr = load_discr_data(data / "wolves_discrimination.csv", mix)
 fit = run_model("test", mix, source, discr, random_seed=42, target_accept=0.95)
 ```
 
-## Repository layout
+In Spyder, open the file returned by `get_resource_path("examples", "wolves.py")` to inspect the fitted objects in Variable Explorer. See the [examples](mixsiapy/examples/) for other model structures.
 
-- `.github/`: automated testing and deployment workflows;
-- `mixsiapy/`: supported API plus installed `data/`, `examples/`, `docs/`, `gui/`, and `reference_r/` resources;
-- `tests/`: automated Python unit and integration tests;
-- `benchmarks/`: reproducible numerical-agreement, backend-performance, and GPU-scaling experiments.
+## Choose a model and sampler
 
-Generated files in `outputs/` are ignored by Git. The supported API is the `mixsiapy` package; code under `reference_r/` is not imported at runtime.
+- Supply raw or summarised sources, optionally stratified by one factor. Concentration dependence, informative Dirichlet priors and three error structures are supported.
+- For conventional covariates, specify fixed, random or nested factors and an optional continuous effect. For multiple predictors and two-way interactions, use a composition formula such as `species * biomass + species * diversity`. In the [crop example](mixsiapy/examples/crop_water_uptake.py), planting composition is a separate random effect.
+- Native PyMC is the default. Nutpie provides a compiled CPU option. NumPyro and BlackJAX support compatible [JAX devices](mixsiapy/docs/GPU_INFERENCE.md). See [installation extras](pyproject.toml) and [study environments](reproduction/environments.md).
 
-## Validation and reproducibility
+## Evidence and reproducibility
 
-Run the fast test suite with `python -m pytest`. The validation status and the planned R-versus-Python comparison matrix are documented in [`mixsiapy/docs/VALIDATION.md`](mixsiapy/docs/VALIDATION.md). Posterior agreement must be evaluated with sufficiently converged chains; results from runs with large R-hat values or many divergences are not valid reference targets.
+The Technical Note compares 20 configurations on 11 datasets. Nineteen were retained for posterior comparison. The [validation summary](mixsiapy/docs/VALIDATION.md) distinguishes these paired fits from separate tests of formula coding and prediction.
 
-## Contributing and citation
+Run `python -m pytest -q` from the checkout for package tests. For the paper, [redraw the archived results](reproduction/README.md), [run new benchmarks](benchmarks/README.md) or [reconstruct the published crop analysis](reproduction/appendix_c/README.md). These companion directories are part of the source repository, not the installed wheel.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Citation metadata will be added before the first archived release, after the author list, repository URL, and release DOI are confirmed.
+## Attribution and licence
 
-## License and attribution
+See the [Technical Note preprint](https://doi.org/10.5194/egusphere-2026-6173) and the [contribution guidelines](CONTRIBUTING.md). Crop observations and reference posteriors come from [Schmutz and Schöb (2023)](https://doi.org/10.1111/1365-2745.14088), [Zenodo](https://doi.org/10.5281/zenodo.7505603).
 
-This project is distributed under the GNU General Public License v3.0. MixSIAPy is an independent Python port and is not presented as an official release of the R MixSIAR authors. The frozen reference code retains its original authorship and GPL-3 licensing information.
+MixSIAPy is an independent Python implementation, not an official release by the MixSIAR authors. The code is distributed under the [GNU GPL v3](LICENSE). The [reference R code](mixsiapy/reference_r/) retains its original authorship and licence.

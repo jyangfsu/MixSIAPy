@@ -50,6 +50,8 @@ mixsiapy = [
   "data/*.csv",
   "examples/*.py",
   "docs/*.md",
+  "docs/*.pdf",
+  "validation/*.md",
   "docs/*.docx",
   "gui/*.py",
   "gui/assets/*.svg",
