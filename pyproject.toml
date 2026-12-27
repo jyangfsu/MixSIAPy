@@ -19,7 +19,14 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Topic :: Scientific/Engineering",
 ]
-dependencies = ["numpy>=2,<3", "pandas>=1.5", "scipy>=1.9", "matplotlib>=3.6"]
+dependencies = [
+  # PyTensor on Python 3.9 still uses np.obj2sctype, removed in NumPy 2.
+  "numpy>=1.26,<2; python_version < '3.10'",
+  "numpy>=2,<3; python_version >= '3.10'",
+  "pandas>=1.5",
+  "scipy>=1.9",
+  "matplotlib>=3.6",
+]
 
 [project.optional-dependencies]
 bayes = ["pymc>=5.10", "arviz>=0.16", "filelock", "cloudpickle"]
