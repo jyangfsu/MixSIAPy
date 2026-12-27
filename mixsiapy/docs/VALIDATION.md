@@ -1,43 +1,19 @@
-# Validation status
+# What the comparisons establish
 
-## Current evidence
+## Shared models · Technical Note, Sections 3.1 and 4.1
 
-- Data-loader and model-graph tests cover the wolves, geese, alligator, and snail structures.
-- A small sampling smoke test verifies that PyMC produces an ArviZ posterior with the expected source dimension.
-- All distributed R example scripts have explicit Python counterparts.
-- Manual comparisons have shown broadly similar global and pack-level wolves estimates in selected runs, but the available R run was severely non-converged and is not a valid parity benchmark.
+MixSIAR and MixSIAPy fitted 20 matched configurations from 11 datasets. These span raw and summarised sources, source stratification, concentration dependence, priors, covariates, hierarchical effects and three error structures. Nine configurations use the same Alligator data. The 20 rows are not independent datasets.
 
-These checks establish implementation progress, not complete numerical equivalence.
+Eighteen pairs met the strict criteria. Wolves was retained after a separate sensitivity check of one divergence in 20,000 retained MixSIAPy draws. The informative-prior killer-whale pair remained inconclusive. Figure 2 therefore compares 19 pairs, with 57 matched global source proportions. The standardised difference scales mean discrepancies by posterior spread; it is not a Monte Carlo error test. Interval overlap divides the intersection by the shorter interval, so complete containment can give one despite unequal widths.
 
-## Release validation matrix
+## Formula coding · User Manual, Section 6.9
 
-Before a stable release, every official example should be evaluated for:
+Fourteen configurations had fixed predictors. Their design matrices matched after aligning predictor coding and names. The other six had only a baseline or random effects. Predictions were compared at fixed parameter values for 13 configurations; Mantis was checked only at the matrix level because its fixed factor also defines source strata.
 
-| Dimension | Required check |
-|---|---|
-| Input semantics | factor levels, nesting, source arrays, discrimination and concentration dimensions |
-| Model graph | priors, ILR transform, fixed/random/continuous effects and selected error structure |
-| Sampling quality | R-hat, bulk/tail ESS, divergences and Monte Carlo standard error |
-| Posterior agreement | means, medians and interval overlap for named estimands |
-| Predictive behavior | posterior predictive distributions and pointwise log likelihood |
-| Output contract | tables, NetCDF variables, plots and metadata |
+In the 176-plant regression, five species indicators, biomass, planting diversity and two sets of five interactions give 17 columns. Three sources imply two ILR coordinates and a 17 × 2 coefficient matrix. Checks cover all 2992 design entries, predictions at fixed parameter values and construction of the joint PyMC model. These are implementation checks, not independent posterior fits of the interaction model in MixSIAR or tests of coefficient recovery.
 
-## Comparison protocol
+## Scope and limits
 
-1. Pin the R, MixSIAR, JAGS, Python, PyMC and ArviZ versions.
-2. Use identical input CSV files and document all prior and error-model choices.
-3. Run enough chains and iterations for both implementations to converge; rerun or reparameterize failed fits rather than treating them as reference data.
-4. Export named posterior draws from both systems.
-5. Compare summaries using Monte Carlo uncertainty, interval overlap, distributional distances and posterior predictive checks. Do not demand identical random draws from different samplers.
-6. Archive the scripts, environment files, diagnostics and comparison tables for every example.
+The separate 195-plant reconstruction in Appendix C compares estimates with archived results from Schmutz and Schöb (2023). It is neither a 21st benchmark nor the biomass regression. Runtime comparisons in Figure 3 apply only to the tested schedules and hardware. No comparison establishes parity for every possible model.
 
-## Known gaps
-
-- The complete cross-language validation matrix has not yet been executed.
-- DIC from the historical R/JAGS workflow is not currently reproduced; Python provides modern ArviZ LOO/WAIC measures where supported.
-- More tests are needed for all combinations of source-data modes, factor structures, concentration dependence, continuous effects and error structures.
-- Performance and memory benchmarks have not yet been collected.
-
-## Executable benchmark
-
-The complete reproducible validation suite is under `benchmarks/`. It covers cross-language numerical agreement, CPU-backend performance, and CPU-GPU scaling. See `benchmarks/README.md` for the workflow, dependencies, and acceptance criteria.
+For commands, see `reproduction/README.md` and `benchmarks/README.md` in the source checkout, or Appendix D of the [User Manual](MixSIAPy%20User%20Manual.pdf).

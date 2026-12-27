@@ -1,9 +1,9 @@
-# Documentation
+# MixSIAPy documentation
 
-- `MixSIAPy User Manual.pdf`: complete installation, usage, and
-  statistical-methods manual.
-- `VALIDATION.md`: scope and interpretation of the numerical validation.
-- `HUGGING_FACE_SPACES.md`: deployment notes for the hosted graphical interface.
+- [User Manual](MixSIAPy%20User%20Manual.pdf): installation, workflows, model equations and the Appendix D reproduction guide.
+- [Validation scope](VALIDATION.md): shared models, diagnostic criteria and formula checks.
+- [GPU inference](GPU_INFERENCE.md): backend and device configuration.
+- [Hosted application](HUGGING_FACE_SPACES.md): deployment notes.
+- [Migration](MIGRATION.md) and [R–Python model map](R_PYTHON_MODEL_MAP.md): implementation notes.
 
-Package-specific developer notes are also distributed in `mixsiapy/docs/` so
-they remain available in installed source distributions.
+The source repository also contains `reproduction/README.md`. The study scripts and archived results are separate from the installed package.
